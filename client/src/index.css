@@ -1,0 +1,179 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..800;1,400..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+@layer base {
+  :root {
+    --background: 240 10% 2%;
+    /* #050505 - Deepest Vantablack */
+    --foreground: 0 0% 98%;
+
+    --card: 240 10% 4%;
+    /* #0A0A0A */
+    --card-foreground: 0 0% 98%;
+
+    --popover: 240 10% 3%;
+    --popover-foreground: 0 0% 98%;
+
+    /* Crimson Sovereign Red */
+    --primary: 346 84% 50%;
+    /* #E11D48 */
+    --primary-foreground: 0 0% 100%;
+
+    /* Void Purple Accent */
+    --secondary: 270 95% 60%;
+    /* #9333EA */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 240 5% 10%;
+    --muted-foreground: 240 5% 60%;
+
+    --accent: 270 95% 20%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 240 5% 12%;
+    --input: 240 5% 12%;
+    --ring: 346 84% 50%;
+
+    --radius: 1.25rem;
+  }
+
+  * {
+    @apply border-border;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .heading-serif {
+    font-family: 'Playfair Display', serif;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased transition-colors duration-1000 selection:bg-primary/50;
+    background-attachment: fixed;
+  }
+
+  /* Smooth Page Transitions */
+  .fade-in {
+    animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer components {
+
+  /* University Modern Container */
+  .venue-grid-container {
+    @apply w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16;
+  }
+
+  /* Academic Card - Hyper-Dynamic Depth */
+  .venue-grid-card {
+    @apply bg-card/40 backdrop-blur-[40px] border border-white/[0.05] rounded-[2.5rem] transition-all duration-700 overflow-hidden relative;
+    box-shadow: var(--shadow-3xl);
+
+    &:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8);
+      border-color: hsl(var(--primary) / 0.4);
+    }
+  }
+
+  /* Quantum Crimson Button */
+  .venue-grid-btn {
+    @apply inline-flex items-center justify-center rounded-[1.5rem] font-black transition-all duration-500 active:scale-90 disabled:opacity-50 px-10 py-5 text-[11px] tracking-[0.4em] uppercase italic overflow-hidden relative;
+    @apply hover:scale-[1.05] hover:brightness-125;
+  }
+
+  .venue-grid-btn-primary {
+    @apply bg-gradient-to-br from-primary via-primary/90 to-secondary text-white;
+    box-shadow: 0 15px 45px -10px rgba(225, 29, 72, 0.6);
+
+    &:hover {
+      box-shadow: 0 25px 60px -10px rgba(225, 29, 72, 0.8);
+    }
+  }
+
+  .venue-grid-btn-secondary {
+    @apply bg-gradient-to-br from-secondary via-secondary/90 to-primary text-white;
+    box-shadow: 0 15px 45px -10px rgba(147, 51, 234, 0.4);
+
+    &:hover {
+      box-shadow: 0 25px 60px -10px rgba(147, 51, 234, 0.6);
+    }
+  }
+
+  .venue-grid-btn-outline {
+    @apply border border-white/10 bg-white/[0.03] backdrop-blur-xl hover:bg-white/10 hover:border-primary/40 text-foreground/60 hover:text-white shadow-xl;
+  }
+
+  /* Glassmorphism for Admin */
+  .venue-grid-glass {
+    @apply bg-white/[0.02] backdrop-blur-[50px] border border-white/5 shadow-2xl;
+  }
+
+  /* Typography */
+  .h1-hero {
+    @apply text-6xl md:text-9xl font-black tracking-tight leading-[0.95] text-white italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 40px rgba(225, 29, 72, 0.6);
+  }
+
+  .text-glow-purple {
+    text-shadow: 0 0 40px rgba(147, 51, 234, 0.6);
+  }
+
+  /* Badge Style */
+  .badge-modern {
+    @apply px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.3em] bg-white/5 border border-white/10 text-white/50;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-background;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-primary/20 rounded-full hover:bg-primary/40 transition-all border-4 border-background;
+}
+
+/* Spinner */
+.spinner {
+  @apply animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full;
+}
+
+/* Quantum Grid Pattern */
+.bg-grid-modern {
+  background-image: linear-gradient(rgba(225, 29, 72, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(225, 29, 72, 0.05) 1px, transparent 1px);
+  background-size: 100px 100px;
+}
+
+.aura-glow {
+  @apply absolute rounded-full blur-[180px] pointer-events-none;
+}

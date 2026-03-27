@@ -22,6 +22,7 @@ export const users = pgTable("users", {
   passwordResetExpires: timestamp("password_reset_expires"),
 
   // Audit
+  departmentBlock: text("department_block"), // For HODs to manage specific blocks
   lastLoginAt: timestamp("last_login_at"),
   lastLoginIP: text("last_login_ip"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

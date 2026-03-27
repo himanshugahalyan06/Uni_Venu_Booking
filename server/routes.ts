@@ -10,12 +10,12 @@ import { blocks } from "../client/src/data/venues";
 // ─── Middleware ───
 function ensureAuthenticated(req: Request, res: Response, next: NextFunction) {
   if (req.isAuthenticated()) return next();
-  res.status(401).json({ message: "Authentication required. Identity node not synchronized." });
+  res.status(401).json({ message: "Authentication required. Please sign in to continue." });
 }
 
 function ensureAdmin(req: Request, res: Response, next: NextFunction) {
   if (req.isAuthenticated() && req.user!.isAdmin) return next();
-  res.status(403).json({ message: "Access level insufficient. Node administrator rights required." });
+  res.status(403).json({ message: "Access denied. Head of Department rights required." });
 }
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
@@ -32,7 +32,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.get("/api/venues/:id", async (req, res, next) => {
     try {
       const venue = await storage.getVenue(req.params.id);
-      if (!venue) return res.status(404).json({ message: "Venue node not discovered" });
+      if (!venue) return res.status(404).json({ message: "Campus venue not found" });
       res.json(venue);
     } catch (e) {
       next(e);
@@ -63,7 +63,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       // Validate time ordering
       if (input.startTime >= input.endTime) {
-        return res.status(400).json({ message: "Termination time must occur after initialization time." });
+        return res.status(400).json({ message: "End time must be after start time." });
       }
 
       // Validate date is not in the past
@@ -78,19 +78,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       // A better way is to compare local date strings for inequality.
       const todayString = today.toISOString().split("T")[0];
       if (input.date < todayString) {
-        return res.status(400).json({ message: "Historic node allocation is not supported." });
+        return res.status(400).json({ message: "Booking for past dates is not supported." });
       }
 
       // Validate venue exists
       const venue = await storage.getVenue(input.venueId);
       if (!venue) {
-        return res.status(400).json({ message: "Target node signature invalid." });
+        return res.status(400).json({ message: "Invalid venue selection." });
       }
 
       // Validate attendees against venue capacity
       if (input.attendees > venue.capacity) {
         return res.status(400).json({
-          message: `Workload exceeds node capacity of ${venue.capacity} units.`,
+          message: `Booking exceeds venue capacity of ${venue.capacity} people.`,
         });
       }
 
@@ -103,7 +103,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       );
       if (hasConflict) {
         return res.status(409).json({
-          message: "Node resource conflict detected. Temporal slot already allocated.",
+          message: "A booking already exists for this venue at the specified time.",
         });
       }
 
@@ -128,11 +128,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.get("/api/bookings/:id", ensureAuthenticated, async (req, res, next) => {
     try {
       const booking = await storage.getBooking(Number(req.params.id));
-      if (!booking) return res.status(404).json({ message: "Allocation receipt not found." });
+      if (!booking) return res.status(404).json({ message: "Booking record not found." });
 
       // Check ownership
       if (!req.user!.isAdmin && booking.userId !== req.user!.id) {
-        return res.status(403).json({ message: "Unauthorized node access." });
+        return res.status(403).json({ message: "Access denied." });
       }
       res.json(booking);
     } catch (e) {
@@ -148,7 +148,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       // Validate status against allowed values
       if (!BOOKING_STATUSES.includes(status as BookingStatus)) {
         return res.status(400).json({
-          message: `Invalid protocol status. Allowed: ${BOOKING_STATUSES.join(", ")}`,
+          message: `Invalid status. Allowed: ${BOOKING_STATUSES.join(", ")}`,
         });
       }
 
@@ -156,7 +156,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         Number(req.params.id),
         status as BookingStatus
       );
-      if (!booking) return res.status(404).json({ message: "Target allocation not found." });
+      if (!booking) return res.status(404).json({ message: "Target booking not found." });
       res.json(booking);
     } catch (e) {
       next(e);
@@ -166,17 +166,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.delete("/api/bookings/:id", ensureAuthenticated, async (req, res, next) => {
     try {
       const booking = await storage.getBooking(Number(req.params.id));
-      if (!booking) return res.status(404).json({ message: "Target allocation not found." });
+      if (!booking) return res.status(404).json({ message: "Target booking not found." });
 
       // Check ownership or admin
       if (!req.user!.isAdmin && booking.userId !== req.user!.id) {
-        return res.status(403).json({ message: "Unauthorized termination attempt." });
+        return res.status(403).json({ message: "Unauthorized." });
       }
 
       // Soft cancel instead of hard delete
       const success = await storage.cancelBooking(Number(req.params.id));
-      if (!success) return res.status(404).json({ message: "Allocation receipt not found." });
-      res.status(200).json({ message: "Node allocation terminated successfully." });
+      if (!success) return res.status(404).json({ message: "Booking record not found." });
+      res.status(200).json({ message: "Booking cancelled successfully." });
     } catch (e) {
       next(e);
     }
@@ -216,21 +216,43 @@ export async function seedDatabase() {
     }
 
     // Seed default administrator if no users exist
-    const adminUser = await storage.getUserByUsername("registrar_01");
+    const adminUser = await storage.getUserByUsername("hod_main");
     if (!adminUser) {
-      console.log("👤 Provisioning default administrator nodes...");
-      // In a real app we'd use a secure default or env var
-      const hashedPassword = await bcrypt.hash("CampusGrid2026!", 12);
+      console.log("👤 Provisioning default HOD accounts...");
+      const hashedPassword = await bcrypt.hash("UniVenue2026!", 12);
+
+      // Main HOD
       await storage.createUser({
-        username: "registrar_01",
-        email: "registrar@campusgrid.edu",
-        displayName: "Chief Registrar",
+        username: "hod_main",
+        email: "hod@university.edu",
+        displayName: "Chief HOD",
         password: hashedPassword,
         isAdmin: true,
       } as any);
-      console.log("✅ Default administrator 'registrar_01' provisioned. Key: CampusGrid2026!");
+
+      // Block A HOD
+      await storage.createUser({
+        username: "hod_block_a",
+        email: "hod_a@university.edu",
+        displayName: "HOD Block A",
+        password: hashedPassword,
+        isAdmin: true,
+        departmentBlock: "Block A"
+      } as any);
+
+      // Block B HOD
+      await storage.createUser({
+        username: "hod_block_b",
+        email: "hod_b@university.edu",
+        displayName: "HOD Block B",
+        password: hashedPassword,
+        isAdmin: true,
+        departmentBlock: "Block B"
+      } as any);
+
+      console.log("✅ HOD accounts provisioned. Pass: UniVenue2026!");
     } else {
-      console.log("✅ System administrator 'registrar_01' active.");
+      console.log("✅ HOD accounts already active.");
     }
   } catch (e) {
     console.error("❌ Seed failed:", e);

@@ -2,27 +2,23 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useParams, useLocation } from "wouter";
 import { useVenues } from "@/hooks/use-venues";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { format, addHours, startOfHour, isBefore, isAfter, parseISO, addMinutes } from "date-fns";
+import { format, addHours, startOfHour, parseISO } from "date-fns";
 import {
     Calendar,
     Clock,
     Users,
     CheckCircle2,
     MapPin,
-    Activity,
-    AlertCircle,
-    QrCode,
-    Download,
-    PartyPopper,
-    Sparkles,
     ArrowRight,
-    ChevronRight,
-    Info
+    Sparkles,
+    Building2,
+    Check,
+    QrCode
 } from "lucide-react";
 import { SEO } from "@/components/SEO";
 import { QRCodeSVG } from "qrcode.react";
@@ -44,12 +40,12 @@ export default function BookVenue() {
     const [isSuccess, setIsSuccess] = useState(false);
     const [bookingId, setBookingId] = useState<string | null>(null);
 
-    // Smart Suggestion Logic
-    const smartSuggestion = useMemo(() => {
+    // Dynamic Suggestion Logic
+    const suggestion = useMemo(() => {
         const hour = parseInt(startTime.split(":")[0]);
-        if (hour < 9) return "Early bird? Morning slots have 20% higher connectivity.";
-        if (hour > 18) return "Networking hours! Perfect for collaborative events.";
-        return "Peak performance slot selected. Optimal for high-impact meetings.";
+        if (hour < 9) return "Early morning sessions often enjoy the most peaceful atmosphere.";
+        if (hour > 18) return "Evening slots are ideal for community gatherings and networking.";
+        return "You've selected a prime daytime slot. Great for high-energy collaborations!";
     }, [startTime]);
 
     const bookingMutation = useMutation({
@@ -64,17 +60,17 @@ export default function BookVenue() {
                 particleCount: 150,
                 spread: 70,
                 origin: { y: 0.6 },
-                colors: ['#4F46E5', '#06B6D4', '#ffffff']
+                colors: ['#E11D48', '#9333EA', '#ffffff']
             });
             queryClient.invalidateQueries({ queryKey: ["/api/bookings"] });
             toast({
-                title: "Reservation Synchronized",
-                description: "Your workspace node has been successfully reserved.",
+                title: "Booking Request Sent",
+                description: "The Head of Department for this block has been notified.",
             });
         },
         onError: (err: Error) => {
             toast({
-                title: "Synchronization Error",
+                title: "Booking Error",
                 description: err.message,
                 variant: "destructive",
             });
@@ -115,31 +111,31 @@ export default function BookVenue() {
                         <CheckCircle2 className="w-10 h-10" />
                     </div>
 
-                    <h1 className="text-4xl md:text-5xl font-black mb-6 tracking-tight text-white uppercase italic">Reservation Confirmed</h1>
-                    <p className="text-base text-white/40 mb-12 font-medium leading-relaxed italic border-l-2 border-primary/20 pl-8 inline-block max-w-md">
-                        Your node link is active. Access the venue using the QR terminal at the station entrance.
+                    <h1 className="text-4xl md:text-5xl font-black mb-6 tracking-tight text-white uppercase italic">Booking Confirmed</h1>
+                    <p className="text-base text-white/40 mb-12 font-medium leading-relaxed not-italic border-l-2 border-primary/20 pl-8 inline-block max-w-md">
+                        Your reservation is active. Please present the QR code below at the venue entrance.
                     </p>
 
                     {/* QR Code Segment */}
                     <div className="mb-12 p-8 bg-white rounded-3xl inline-block shadow-2xl scale-110 md:scale-125 border-8 border-white/5">
                         <QRCodeSVG value={`BOOKING_${bookingId}`} size={160} level="H" includeMargin={true} />
-                        <div className="mt-4 text-[10px] font-black text-slate-900 uppercase tracking-widest leading-none">
-                            PASS_ID: {bookingId?.toUpperCase()}
+                        <div className="mt-4 text-[10px] font-bold text-slate-900 uppercase tracking-widest leading-none">
+                            BOOKING ID: {bookingId?.toUpperCase()}
                         </div>
                     </div>
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-                        <button onClick={() => setLocation("/my-bookings")} className="venue-grid-btn venue-grid-btn-primary h-16 px-10 rounded-xl text-xs">
-                            View Bookings <ArrowRight className="w-4 h-4 ml-2" />
+                        <button onClick={() => setLocation("/my-bookings")} className="venue-grid-btn venue-grid-btn-primary h-16 px-10 rounded-xl text-xs not-italic">
+                            View My Bookings <ArrowRight className="w-4 h-4 ml-2" />
                         </button>
-                        <button onClick={() => setLocation("/")} className="venue-grid-btn venue-grid-btn-outline h-16 px-10 rounded-xl text-xs">
+                        <button onClick={() => setLocation("/")} className="venue-grid-btn venue-grid-btn-outline h-16 px-10 rounded-xl text-xs not-italic">
                             Return Home
                         </button>
                     </div>
                 </motion.div>
 
-                <div className="mt-12 text-white/20 text-[10px] font-bold uppercase tracking-[0.5em] animate-pulse">
-                    Synchronizing encrypted access keys...
+                <div className="mt-12 text-white/20 text-[10px] font-bold uppercase tracking-widest animate-pulse not-italic">
+                    Alerting Head of Department for approval...
                 </div>
             </div>
         );
@@ -147,7 +143,7 @@ export default function BookVenue() {
 
     return (
         <div className="min-h-screen bg-background flex flex-col selection:bg-primary/30 relative overflow-hidden bg-grid-modern">
-            <SEO title="Sync Node | Venue Grid Hub" description="Initialize a professional university node reservation. Experience precision space management." />
+            <SEO title={`Book ${venue?.name || 'Venue'}`} description={`Reserve ${venue?.name} for your university event.`} />
 
             <div className="fixed top-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[150px] pointer-events-none opacity-20" />
 
@@ -156,17 +152,17 @@ export default function BookVenue() {
             <main className="flex-1 pt-32 md:pt-48 pb-32 fade-in">
                 <div className="venue-grid-container">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 md:gap-24">
-                        {/* Information Sidebar */}
+                        {/* Venue Info Sidebar */}
                         <div className="lg:col-span-5">
                             <motion.div
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ duration: 0.8 }}
                             >
-                                <span className="badge-modern text-primary mb-8 block">Resource Allocation System</span>
+                                <span className="badge-modern text-primary mb-8 block not-italic">Venue Reservation</span>
                                 <h1 className="text-4xl md:text-7xl font-black text-white mb-10 tracking-tighter leading-none italic uppercase">
                                     Reserve <br />
-                                    <span className="text-secondary NOT-italic text-glow">{venue.name}</span>
+                                    <span className="text-secondary tracking-tighter not-italic text-glow-purple">{venue.name}</span>
                                 </h1>
 
                                 <div className="space-y-8 mb-16">
@@ -175,8 +171,8 @@ export default function BookVenue() {
                                             <MapPin className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <span className="block text-white/20 text-[10px] font-black uppercase tracking-widest mb-1">PHYSICAL_SECTOR</span>
-                                            <p className="text-white text-lg font-bold italic">{venue.block} — {venue.floor}</p>
+                                            <span className="block text-white/20 text-[10px] font-bold uppercase tracking-widest mb-1 not-italic">Location</span>
+                                            <p className="text-white text-lg font-bold italic">{venue.block} — Floor {venue.floor || 'G'}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-start gap-6 group">
@@ -184,26 +180,26 @@ export default function BookVenue() {
                                             <Users className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <span className="block text-white/20 text-[10px] font-black uppercase tracking-widest mb-1">NODE_CAPACITY</span>
-                                            <p className="text-white text-lg font-bold italic">{venue.capacity} Verified Workstations</p>
+                                            <span className="block text-white/20 text-[10px] font-bold uppercase tracking-widest mb-1 not-italic">Capacity</span>
+                                            <p className="text-white text-lg font-bold italic">{venue.capacity} Verified Seats</p>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Smart Tooltip */}
+                                {/* Smart Insight */}
                                 <div className="venue-grid-glass p-8 rounded-[2.5rem] border-white/10 relative overflow-hidden group hover:border-primary/40 transition-all">
                                     <div className="flex items-center gap-4 mb-4">
                                         <Sparkles className="w-5 h-5 text-primary animate-pulse" />
-                                        <span className="text-[10px] font-black text-primary uppercase tracking-widest">SYSTEM_INSIGHT</span>
+                                        <span className="text-[10px] font-bold text-primary uppercase tracking-widest not-italic">System Insight</span>
                                     </div>
-                                    <p className="text-sm text-foreground/40 leading-relaxed font-medium italic">
-                                        {smartSuggestion}
+                                    <p className="text-sm text-foreground/40 leading-relaxed font-medium not-italic">
+                                        {suggestion}
                                     </p>
                                 </div>
                             </motion.div>
                         </div>
 
-                        {/* Modern Form */}
+                        {/* Booking Form */}
                         <div className="lg:col-span-7">
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
@@ -214,13 +210,13 @@ export default function BookVenue() {
                                 <form onSubmit={handleSubmit} className="space-y-10">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                                         <div className="space-y-4">
-                                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 ml-2">SYNC_DATE</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/30 ml-2 not-italic">Select Date</label>
                                             <div className="relative group">
                                                 <Calendar className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/40 group-focus-within:text-primary transition-all" />
                                                 <input
                                                     type="date"
                                                     required
-                                                    className="w-full h-16 md:h-20 bg-white/[0.03] border border-white/5 pl-16 pr-6 rounded-2xl focus:outline-none focus:border-primary/40 focus:bg-white/[0.05] transition-all text-white font-bold"
+                                                    className="w-full h-16 md:h-20 bg-white/[0.03] border border-white/5 pl-16 pr-6 rounded-2xl focus:outline-none focus:border-primary/40 focus:bg-white/[0.05] transition-all text-white font-bold not-italic"
                                                     value={date}
                                                     onChange={(e) => setDate(e.target.value)}
                                                 />
@@ -228,13 +224,13 @@ export default function BookVenue() {
                                         </div>
 
                                         <div className="space-y-4">
-                                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 ml-2">START_TIME</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/30 ml-2 not-italic">Start Time</label>
                                             <div className="relative group">
                                                 <Clock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary/40 group-focus-within:text-secondary transition-all" />
                                                 <input
                                                     type="time"
                                                     required
-                                                    className="w-full h-16 md:h-20 bg-white/[0.03] border border-white/5 pl-16 pr-6 rounded-2xl focus:outline-none focus:border-secondary/40 focus:bg-white/[0.05] transition-all text-white font-bold"
+                                                    className="w-full h-16 md:h-20 bg-white/[0.03] border border-white/5 pl-16 pr-6 rounded-2xl focus:outline-none focus:border-secondary/40 focus:bg-white/[0.05] transition-all text-white font-bold not-italic"
                                                     value={startTime}
                                                     onChange={(e) => setStartTime(e.target.value)}
                                                 />
@@ -244,32 +240,32 @@ export default function BookVenue() {
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                                         <div className="space-y-4">
-                                            <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 ml-2">DURATION (HRS)</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-widest text-white/30 ml-2 not-italic">Duration (Hours)</label>
                                             <select
-                                                className="w-full h-16 md:h-20 bg-white/[0.03] border border-white/5 px-8 rounded-2xl focus:outline-none focus:border-primary/40 focus:bg-white/[0.05] transition-all text-white font-bold appearance-none cursor-pointer"
+                                                className="w-full h-16 md:h-20 bg-white/[0.03] border border-white/5 px-8 rounded-2xl focus:outline-none focus:border-primary/40 focus:bg-white/[0.05] transition-all text-white font-bold appearance-none cursor-pointer not-italic"
                                                 value={duration}
                                                 onChange={(e) => setDuration(e.target.value)}
                                             >
                                                 {[1, 2, 3, 4, 5, 6].map((h) => (
-                                                    <option key={h} value={h} className="bg-slate-900">{h} HOURS</option>
+                                                    <option key={h} value={h} className="bg-slate-900">{h} {h === 1 ? 'Hour' : 'Hours'}</option>
                                                 ))}
                                             </select>
                                         </div>
 
                                         <div className="flex items-center mt-8 pl-4">
                                             <div className="flex items-center gap-3 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-emerald-400">
-                                                <CheckCircle2 className="w-5 h-5" />
-                                                <span className="text-[10px] font-black uppercase tracking-widest">Available Slot Detected</span>
+                                                <Check className="w-5 h-5" />
+                                                <span className="text-[10px] font-bold uppercase tracking-widest not-italic">Available Slot</span>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div className="space-y-4">
-                                        <label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30 ml-2">OBJECTIVE / PURPOSE</label>
+                                        <label className="text-[10px] font-bold uppercase tracking-widest text-white/30 ml-2 not-italic">Event Purpose</label>
                                         <textarea
-                                            placeholder="Specify the operational objective for this node link..."
+                                            placeholder="Briefly describe what this venue will be used for..."
                                             required
-                                            className="w-full min-h-[160px] bg-white/[0.03] border border-white/5 p-8 rounded-[2rem] focus:outline-none focus:border-primary/40 focus:bg-white/[0.05] transition-all text-white font-medium italic"
+                                            className="w-full min-h-[160px] bg-white/[0.03] border border-white/5 p-8 rounded-[2rem] focus:outline-none focus:border-primary/40 focus:bg-white/[0.05] transition-all text-white font-medium not-italic"
                                             value={purpose}
                                             onChange={(e) => setPurpose(e.target.value)}
                                         />
@@ -279,14 +275,14 @@ export default function BookVenue() {
                                         <button
                                             type="submit"
                                             disabled={bookingMutation.isPending}
-                                            className="venue-grid-btn venue-grid-btn-primary w-full h-20 md:h-24 px-12 rounded-[2rem] text-sm font-black transition-all group overflow-hidden relative"
+                                            className="venue-grid-btn venue-grid-btn-primary w-full h-20 md:h-24 px-12 rounded-[2rem] text-sm font-black transition-all group overflow-hidden relative not-italic"
                                         >
                                             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-                                            {bookingMutation.isPending ? "INITIALIZING LINK..." : "SYNCHRONIZE NODE"}
+                                            {bookingMutation.isPending ? "Alerting HOD..." : "Notify HOD & Confirm"}
                                             <ArrowRight className="w-5 h-5 ml-4 group-hover:translate-x-2 transition-transform" />
                                         </button>
-                                        <p className="text-center text-[9px] font-bold text-white/20 uppercase tracking-[0.5em]">
-                                            Secured by AES-256 Protocol & Smart Conflict Guard
+                                        <p className="text-center text-[9px] font-bold text-white/20 uppercase tracking-widest not-italic">
+                                            Secured by University Portal Security
                                         </p>
                                     </div>
                                 </form>

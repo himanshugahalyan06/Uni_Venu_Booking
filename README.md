@@ -1,3 +1,9 @@
+## Push to GitHub
+
+git add .
+git commit -m "update"
+git push origin main
+
 # 🎓 Campus Grid — University Venue Booking System
 
 A full-stack university venue booking platform built with React, Express, and Drizzle ORM. Features a stunning "Quantum Vantablack" dark UI with real-time booking management, admin approval workflows, and conflict detection.

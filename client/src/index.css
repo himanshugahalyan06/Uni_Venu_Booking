@@ -16,7 +16,7 @@
     --popover: 240 10% 3%;
     --popover-foreground: 0 0% 98%;
 
-    /* Crimson Sovereign Red */
+    /* University Crimson Red */
     --primary: 346 84% 50%;
     /* #E11D48 */
     --primary-foreground: 0 0% 100%;
@@ -96,7 +96,7 @@
     }
   }
 
-  /* Quantum Crimson Button */
+  /* Premium Action Button */
   .venue-grid-btn {
     @apply inline-flex items-center justify-center rounded-[1.5rem] font-black transition-all duration-500 active:scale-90 disabled:opacity-50 px-10 py-5 text-[11px] tracking-[0.4em] uppercase italic overflow-hidden relative;
     @apply hover:scale-[1.05] hover:brightness-125;
@@ -167,7 +167,7 @@
   @apply animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full;
 }
 
-/* Quantum Grid Pattern */
+/* Academic Grid Pattern */
 .bg-grid-modern {
   background-image: linear-gradient(rgba(225, 29, 72, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(225, 29, 72, 0.05) 1px, transparent 1px);

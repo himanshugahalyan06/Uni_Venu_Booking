@@ -7,17 +7,10 @@ import {
   X,
   ChevronRight,
   Settings,
-  Grid,
   Zap,
-  MapPin,
-  Compass,
-  LayoutGrid,
   GraduationCap,
-  Bell,
   Search,
-  BookOpen,
-  Radio,
-  Fingerprint
+  LogOut
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -36,12 +29,12 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { name: "Node Matrix", href: "/venues", icon: Search },
-    { name: "Temporal Hub", href: "/my-bookings", icon: Radio },
+    { name: "Browse Venues", href: "/venues", icon: Search },
+    { name: "My Bookings", href: "/my-bookings", icon: User },
   ];
 
   if (user?.isAdmin) {
-    navLinks.push({ name: "Grid Admin", href: "/admin", icon: Settings });
+    navLinks.push({ name: "HOD Portal", href: "/admin", icon: Settings });
   }
 
   return (
@@ -58,12 +51,12 @@ export function Navbar() {
               <GraduationCap className="w-8 h-8" />
             </div>
             <div className="flex flex-col">
-              <span className="font-black text-2xl md:text-3xl tracking-tighter text-white uppercase italic heading-serif leading-none">
-                CAMPUS<span className="text-secondary text-glow-purple">GRID_</span>
+              <span className="font-black text-2xl md:text-3xl tracking-tighter text-white uppercase heading-serif leading-none">
+                Uni<span className="text-secondary text-glow-purple">Venue</span>
               </span>
               <div className="flex items-center gap-3 mt-2 px-4 py-1.5 bg-white/5 rounded-full border border-white/5 shadow-inner">
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(225,29,72,0.8)]" />
-                <span className="text-[9px] text-white/50 font-black tracking-[0.4em] uppercase">Matrix Node System</span>
+                <span className="text-[9px] text-white/50 font-bold tracking-widest uppercase not-italic">Campus Booking System</span>
               </div>
             </div>
           </Link>
@@ -72,7 +65,7 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-16 relative z-10">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}>
-                <a className={`text-[11px] font-black uppercase tracking-[0.4em] transition-all flex items-center gap-4 group italic ${location === link.href ? "text-primary px-8 py-3 bg-primary/10 rounded-2xl border border-primary/30 shadow-[0_0_40px_rgba(225,29,72,0.2)]" : "text-white/30 hover:text-white"}`}>
+                <a className={`text-[11px] font-bold uppercase tracking-widest transition-all flex items-center gap-4 group not-italic ${location === link.href ? "text-primary px-8 py-3 bg-primary/10 rounded-2xl border border-primary/30 shadow-[0_0_40px_rgba(225,29,72,0.2)]" : "text-white/30 hover:text-white"}`}>
                   <link.icon className={`w-5 h-5 transition-transform group-hover:scale-125 ${location === link.href ? "text-primary" : "text-white/20"}`} />
                   {link.name}
                 </a>
@@ -86,9 +79,9 @@ export function Navbar() {
               <div className="hidden sm:flex items-center gap-6">
                 <Link href="/profile">
                   <div className="flex flex-col items-end pr-6 border-r border-white/5 cursor-pointer group">
-                    <span className="text-xs font-black text-white uppercase tracking-[0.2em] group-hover:text-primary transition-colors">{user.username}</span>
-                    <span className="text-[9px] font-bold text-white/20 uppercase tracking-[0.4em] mt-1.5 italic transition-colors">
-                      {user.isAdmin ? 'Registrar_Node' : 'Fellow_Profile'}
+                    <span className="text-xs font-bold text-white uppercase tracking-widest group-hover:text-primary transition-colors not-italic">{user.username}</span>
+                    <span className="text-[9px] font-medium text-white/20 uppercase tracking-widest mt-1.5 not-italic transition-colors">
+                      {user.isAdmin ? 'Head of Dept' : 'Faculty Member'}
                     </span>
                   </div>
                 </Link>
@@ -96,14 +89,14 @@ export function Navbar() {
                   onClick={() => logoutMutation.mutate()}
                   className="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-center text-white/30 hover:text-primary hover:border-primary/40 hover:-translate-y-1 shadow-2xl transition-all group"
                 >
-                  <Fingerprint className="w-6 h-6 group-hover:scale-125 transition-transform" />
+                  <LogOut className="w-6 h-6 group-hover:scale-125 transition-transform" />
                 </button>
               </div>
             ) : (
               <Link href="/auth">
-                <button className="venue-grid-btn venue-grid-btn-primary h-16 px-12 rounded-[1.5rem] hidden sm:flex text-[10px] font-black group overflow-hidden relative shadow-3xl">
+                <button className="venue-grid-btn venue-grid-btn-primary h-16 px-12 rounded-[1.5rem] hidden sm:flex text-[10px] font-bold group overflow-hidden relative shadow-3xl not-italic tracking-widest">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-                  INITIALIZE_SYNC
+                  Sign In
                   <Zap className="w-5 h-5 ml-4 fill-current" />
                 </button>
               </Link>
@@ -136,11 +129,11 @@ export function Navbar() {
                   <Link key={link.href} href={link.href}>
                     <a
                       onClick={() => setIsOpen(false)}
-                      className={`flex items-center justify-between p-8 rounded-[2rem] transition-all duration-500 group ${location === link.href ? "bg-primary/20 border border-primary/40 text-white" : "text-white/30 hover:bg-white/5 hover:text-white"}`}
+                      className={`flex items-center justify-between p-8 rounded-[2rem] transition-all duration-500 group not-italic ${location === link.href ? "bg-primary/20 border border-primary/40 text-white" : "text-white/30 hover:bg-white/5 hover:text-white"}`}
                     >
                       <div className="flex items-center gap-6">
                         <link.icon className={`w-7 h-7 transition-all ${location === link.href ? "text-primary scale-110" : "text-white/20 group-hover:text-primary"}`} />
-                        <span className="text-[11px] font-black uppercase tracking-[0.5em] italic">{link.name}</span>
+                        <span className="text-sm font-bold uppercase tracking-widest">{link.name}</span>
                       </div>
                       <ChevronRight className="w-6 h-6 opacity-20" />
                     </a>
@@ -148,16 +141,16 @@ export function Navbar() {
                 ))}
                 {!user ? (
                   <Link href="/auth">
-                    <button className="venue-grid-btn venue-grid-btn-primary w-full h-20 rounded-[2rem] mt-10 text-[11px] font-black shadow-3xl italic">
-                      PROVISION_SYNC_NODE
+                    <button className="venue-grid-btn venue-grid-btn-primary w-full h-20 rounded-[2rem] mt-10 text-sm font-bold shadow-3xl not-italic tracking-widest">
+                      Sign In
                     </button>
                   </Link>
                 ) : (
                   <button
                     onClick={() => logoutMutation.mutate()}
-                    className="venue-grid-btn venue-grid-btn-outline w-full h-20 rounded-[2rem] mt-10 text-[11px] font-black shadow-3xl italic"
+                    className="venue-grid-btn venue-grid-btn-outline w-full h-20 rounded-[2rem] mt-10 text-sm font-bold shadow-3xl not-italic tracking-widest"
                   >
-                    TERMINATE_NODE_SESSION
+                    Sign Out
                   </button>
                 )}
               </div>

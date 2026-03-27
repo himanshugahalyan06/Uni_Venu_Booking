@@ -28,7 +28,9 @@ import {
     Radio,
     Fingerprint,
     Zap,
-    Box
+    Box,
+    Building2,
+    Check
 } from "lucide-react";
 import {
     Form,
@@ -98,13 +100,13 @@ export default function VenueDetail() {
                 colors: ["#E11D48", "#9333EA", "#000000"],
             });
             toast({
-                title: "SYTEM_ALLOCATION_LOCKED",
-                description: "Quantum infrastructure request transmitted to Registrar Node.",
+                title: "Booking Request Sent",
+                description: "Your Head of Department has been notified via phone for approval.",
             });
         },
         onError: (error: Error) => {
             toast({
-                title: "ALLOCATION_FAILURE",
+                title: "Booking Failed",
                 description: error.message,
                 variant: "destructive",
             });
@@ -118,23 +120,23 @@ export default function VenueDetail() {
                 transition={{ duration: 2, repeat: Infinity }}
                 className="w-24 h-24 border-4 border-t-primary border-r-secondary border-b-primary/20 border-l-secondary/20 rounded-[2rem] shadow-[0_0_50px_rgba(225,29,72,0.3)]"
             />
-            <span className="text-[12px] font-black tracking-[1em] text-white/20 uppercase animate-pulse italic">Syncing Node Specs...</span>
+            <span className="text-[12px] font-bold tracking-widest text-white/20 uppercase animate-pulse not-italic">Loading Venue Details...</span>
         </div>
     );
 
     if (!venue) return (
         <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center p-8 gap-14">
-            <div className="w-48 h-48 bg-white/[0.03] border border-white/5 rounded-full flex items-center justify-center text-white/5 italic text-[11px] font-black uppercase tracking-[0.8em] animate-pulse">NODE_LOST</div>
-            <h1 className="text-5xl font-black text-white heading-serif italic uppercase tracking-tighter">TARGET_NODE_DISCONNECTED</h1>
+            <div className="w-48 h-48 bg-white/[0.03] border border-white/5 rounded-full flex items-center justify-center text-white/5 not-italic text-[11px] font-bold uppercase tracking-widest animate-pulse">404</div>
+            <h1 className="text-5xl font-black text-white heading-serif uppercase tracking-tighter">Venue Not Found</h1>
             <Link href="/venues">
-                <button className="venue-grid-btn venue-grid-btn-primary h-20 px-16 rounded-[1.5rem] text-[11px] font-black shadow-3xl italic tracking-[0.4em]">INIT_RESET_DISCOVERY</button>
+                <button className="venue-grid-btn venue-grid-btn-primary h-20 px-16 rounded-[1.5rem] text-[11px] font-bold shadow-3xl not-italic tracking-widest">Return to Venues</button>
             </Link>
         </div>
     );
 
     return (
         <div className="min-h-screen bg-background flex flex-col selection:bg-primary/50 relative overflow-hidden bg-grid-modern">
-            <SEO title={`${venue.name} | Node Detail`} description={`Full quantum specifications and academic allocation matrix for ${venue.name} within Node ${venue.block}.`} />
+            <SEO title={`${venue.name} | Venue Details`} description={`View details and book ${venue.name} in ${venue.block} for your university event.`} />
 
             <div className="fixed top-[-20%] left-[-10%] w-[60%] h-[60%] bg-primary/20 rounded-full blur-[300px] pointer-events-none opacity-30 animate-pulse" />
             <div className="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary/15 rounded-full blur-[250px] pointer-events-none opacity-20" />
@@ -145,8 +147,8 @@ export default function VenueDetail() {
                 <div className="venue-grid-container px-6 md:px-12">
                     <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
                         <Link href="/venues">
-                            <button className="venue-grid-btn venue-grid-btn-outline h-16 px-10 rounded-2xl mb-24 flex items-center gap-6 text-[11px] font-black uppercase tracking-[0.5em] shadow-3xl group italic">
-                                <ArrowLeft className="w-6 h-6 group-hover:-translate-x-3 transition-transform" /> NODE_LIST_RETURN
+                            <button className="venue-grid-btn venue-grid-btn-outline h-16 px-10 rounded-2xl mb-24 flex items-center gap-6 text-[11px] font-bold uppercase tracking-widest shadow-3xl group not-italic">
+                                <ArrowLeft className="w-6 h-6 group-hover:-translate-x-3 transition-transform" /> Back to Venues
                             </button>
                         </Link>
                     </motion.div>
@@ -157,10 +159,10 @@ export default function VenueDetail() {
                                 <motion.div
                                     initial={{ opacity: 0, x: -30 }}
                                     animate={{ opacity: 1, x: 0 }}
-                                    className="flex items-center gap-6 text-primary text-[11px] font-black uppercase tracking-[0.7em] italic"
+                                    className="flex items-center gap-6 text-primary text-[11px] font-bold uppercase tracking-widest not-italic"
                                 >
-                                    <Cpu className="w-7 h-7 text-secondary animate-pulse" />
-                                    {venue.block} / UNIT_{venue.floor || 'G'} / NODE_{venue.id.toString().padStart(3, '0')}
+                                    <Building2 className="w-7 h-7 text-secondary" />
+                                    {venue.block} / Floor {venue.floor || 'G'} / Venue #{venue.id}
                                 </motion.div>
                                 <motion.h1
                                     initial={{ opacity: 0, y: 30 }}
@@ -180,18 +182,18 @@ export default function VenueDetail() {
                                     transition={{ delay: 0.4 }}
                                     className="flex flex-wrap items-center gap-14"
                                 >
-                                    <div className="flex items-center gap-5 group cursor-help">
+                                    <div className="flex items-center gap-5 group cursor-default">
                                         <div className="w-14 h-14 bg-white/[0.03] rounded-2xl border border-white/10 flex items-center justify-center group-hover:bg-primary/20 transition-all">
                                             <Users className="w-7 h-7 text-primary" />
                                         </div>
-                                        <span className="text-2xl font-black text-white uppercase tracking-tighter italic">{venue.capacity} NODES</span>
+                                        <span className="text-2xl font-black text-white uppercase tracking-tighter italic">{venue.capacity} Capacity</span>
                                     </div>
                                     <div className="w-px h-10 bg-white/10 hidden md:block" />
-                                    <div className="flex items-center gap-5 group cursor-help">
+                                    <div className="flex items-center gap-5 group cursor-default">
                                         <div className="w-14 h-14 bg-white/[0.03] rounded-2xl border border-white/10 flex items-center justify-center group-hover:bg-emerald-500/20 transition-all">
                                             <ShieldCheck className="w-7 h-7 text-emerald-500" />
                                         </div>
-                                        <span className="text-2xl font-black text-white uppercase tracking-tighter italic">VERIFIED_CELL</span>
+                                        <span className="text-2xl font-black text-white uppercase tracking-tighter italic">Verified Venue</span>
                                     </div>
                                 </motion.div>
                             </div>
@@ -212,8 +214,8 @@ export default function VenueDetail() {
                             </motion.div>
 
                             <section className="space-y-16">
-                                <h3 className="text-5xl font-black text-white uppercase tracking-tighter italic heading-serif text-glow-purple">SPECIFICATIONS_</h3>
-                                <p className="text-2xl text-white/30 leading-relaxed italic border-l-8 border-primary/40 pl-14 font-medium underline decoration-white/5 underline-offset-[16px] decoration-4 hover:text-white transition-colors cursor-default">
+                                <h3 className="text-5xl font-black text-white uppercase tracking-tighter italic heading-serif text-glow-purple">Description</h3>
+                                <p className="text-2xl text-white/30 leading-relaxed not-italic border-l-8 border-primary/40 pl-14 font-medium underline decoration-white/5 underline-offset-[16px] decoration-4 hover:text-white transition-colors cursor-default">
                                     {venue.description}
                                 </p>
 
@@ -225,19 +227,19 @@ export default function VenueDetail() {
                                             whileInView={{ opacity: 1, y: 0 }}
                                             viewport={{ once: true }}
                                             transition={{ delay: i * 0.1 }}
-                                            className="venue-grid-card p-12 flex items-center gap-10 bg-white/[0.02] border border-white/5 hover:border-primary/40 hover:-translate-y-3 group transition-all duration-500 group cursor-crosshair shadow-2xl"
+                                            className="venue-grid-card p-12 flex items-center gap-10 bg-white/[0.02] border border-white/5 hover:border-primary/40 hover:-translate-y-3 group transition-all duration-500 cursor-default shadow-2xl"
                                         >
                                             <div className="w-20 h-20 rounded-[1.5rem] bg-black border border-white/10 flex items-center justify-center text-primary shadow-2xl group-hover:rotate-12 group-hover:scale-110 transition-all">
-                                                <Zap className="w-10 h-10 fill-current" />
+                                                <Check className="w-10 h-10" />
                                             </div>
-                                            <span className="text-[13px] font-black uppercase tracking-[0.4em] text-white/40 group-hover:text-white transition-colors italic">{amenity}</span>
+                                            <span className="text-[13px] font-bold uppercase tracking-widest text-white/40 group-hover:text-white transition-colors not-italic">{amenity}</span>
                                         </motion.div>
                                     ))}
                                 </div>
                             </section>
                         </div>
 
-                        {/* Booking Matrix Sidebar */}
+                        {/* Booking Sidebar */}
                         <div className="lg:col-span-5 lg:sticky lg:top-64">
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.9 }}
@@ -249,16 +251,17 @@ export default function VenueDetail() {
                                 <div className="absolute bottom-0 left-0 w-[200px] h-[200px] bg-secondary/10 rounded-full blur-[100px] pointer-events-none" />
 
                                 <div className="mb-16 relative z-10">
-                                    <h2 className="text-5xl font-black text-white tracking-tighter uppercase mb-4 italic">ALLOCATION_</h2>
+                                    <h2 className="text-5xl font-black text-white tracking-tighter uppercase mb-4 italic">Book Venue</h2>
                                     <div className="flex items-center gap-5">
-                                        <div className="w-3 h-3 rounded-full bg-primary animate-ping" />
-                                        <span className="text-[11px] font-black uppercase tracking-[0.6em] text-white/30 italic">Quantum Allocation Network</span>
+                                        <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
+                                        <span className="text-[11px] font-bold uppercase tracking-widest text-white/30 not-italic">University Reservation System</span>
                                     </div>
                                 </div>
 
                                 <AnimatePresence mode="wait">
                                     {isSuccess ? (
                                         <motion.div
+                                            key="success"
                                             initial={{ opacity: 0, scale: 0.8 }}
                                             animate={{ opacity: 1, scale: 1 }}
                                             className="text-center py-24 relative z-10"
@@ -266,17 +269,17 @@ export default function VenueDetail() {
                                             <div className="w-32 h-32 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-12 shadow-[0_0_50px_rgba(16,185,129,0.3)]">
                                                 <CheckCircle2 className="w-14 h-14 text-emerald-500" />
                                             </div>
-                                            <h3 className="text-3xl font-black text-white uppercase tracking-[0.2em] mb-6 italic underline decoration-emerald-500/40 underline-offset-[12px] decoration-4 text-glow">PROTOCOL_ENGAGED</h3>
-                                            <p className="text-white/20 text-[11px] font-black uppercase tracking-[0.5em] mb-16 leading-loose italic underline decoration-white/5">Infrastructure request locked in the temporal matrix.</p>
+                                            <h3 className="text-3xl font-black text-white uppercase tracking-widest mb-6 not-italic underline decoration-emerald-500/40 underline-offset-[12px] decoration-4 text-glow">Request Sent</h3>
+                                            <p className="text-white/20 text-[11px] font-bold uppercase tracking-widest mb-16 leading-loose not-italic underline decoration-white/5">Your request has trigger a notification to the HOD for approval.</p>
                                             <button
                                                 onClick={() => setLocation("/my-bookings")}
-                                                className="venue-grid-btn venue-grid-btn-primary w-full h-20 rounded-[2rem] text-[11px] font-black shadow-3xl italic tracking-[0.4em]"
+                                                className="venue-grid-btn venue-grid-btn-primary w-full h-20 rounded-[2rem] text-[11px] font-bold shadow-3xl not-italic tracking-widest"
                                             >
-                                                VIEW_TEMPORAL_HUB
+                                                View My Bookings
                                             </button>
                                         </motion.div>
                                     ) : user ? (
-                                        <Form {...bookingForm}>
+                                        <Form {...bookingForm} key="booking-form">
                                             <form onSubmit={bookingForm.handleSubmit((d) => createBooking.mutate(d))} className="space-y-12 relative z-10">
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                                                     <FormField
@@ -284,11 +287,11 @@ export default function VenueDetail() {
                                                         name="date"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <FormLabel className="text-[11px] font-black uppercase tracking-[0.4em] text-white/20 ml-4 mb-4 block italic">MATRIX_DATE_</FormLabel>
+                                                                <FormLabel className="text-[11px] font-bold uppercase tracking-widest text-white/20 ml-4 mb-4 block not-italic">Select Date</FormLabel>
                                                                 <FormControl>
                                                                     <div className="relative group/input">
                                                                         <Calendar className="absolute left-8 top-1/2 -translate-y-1/2 w-6 h-6 text-white/10 group-focus-within/input:text-primary transition-all duration-500" />
-                                                                        <Input type="date" {...field} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-black uppercase tracking-[0.2em] text-white rounded-[1.5rem] shadow-inner transition-all italic" />
+                                                                        <Input type="date" {...field} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-bold uppercase tracking-widest text-white rounded-[1.5rem] shadow-inner transition-all not-italic" />
                                                                     </div>
                                                                 </FormControl>
                                                                 <FormMessage className="ml-4" />
@@ -300,11 +303,11 @@ export default function VenueDetail() {
                                                         name="attendees"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <FormLabel className="text-[11px] font-black uppercase tracking-[0.4em] text-white/20 ml-4 mb-4 block italic">FELLOW_NODES_</FormLabel>
+                                                                <FormLabel className="text-[11px] font-bold uppercase tracking-widest text-white/20 ml-4 mb-4 block not-italic">Attendees</FormLabel>
                                                                 <FormControl>
                                                                     <div className="relative group/input">
                                                                         <Users className="absolute left-8 top-1/2 -translate-y-1/2 w-6 h-6 text-white/10 group-focus-within/input:text-primary transition-all duration-500" />
-                                                                        <Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-black uppercase tracking-[0.2em] text-white rounded-[1.5rem] shadow-inner transition-all italic" />
+                                                                        <Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-bold uppercase tracking-widest text-white rounded-[1.5rem] shadow-inner transition-all not-italic" />
                                                                     </div>
                                                                 </FormControl>
                                                                 <FormMessage className="ml-4" />
@@ -319,11 +322,11 @@ export default function VenueDetail() {
                                                         name="startTime"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <FormLabel className="text-[11px] font-black uppercase tracking-[0.4em] text-white/20 ml-4 mb-4 block italic">INIT_SEQ_</FormLabel>
+                                                                <FormLabel className="text-[11px] font-bold uppercase tracking-widest text-white/20 ml-4 mb-4 block not-italic">Start Time</FormLabel>
                                                                 <FormControl>
                                                                     <div className="relative group/input">
                                                                         <Clock className="absolute left-8 top-1/2 -translate-y-1/2 w-6 h-6 text-white/10 group-focus-within/input:text-primary transition-all duration-500" />
-                                                                        <Input type="time" {...field} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-black text-white rounded-[1.5rem] shadow-inner transition-all" />
+                                                                        <Input type="time" {...field} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-bold text-white rounded-[1.5rem] shadow-inner transition-all not-italic" />
                                                                     </div>
                                                                 </FormControl>
                                                                 <FormMessage className="ml-4" />
@@ -335,11 +338,11 @@ export default function VenueDetail() {
                                                         name="endTime"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <FormLabel className="text-[11px] font-black uppercase tracking-[0.4em] text-white/20 ml-4 mb-4 block italic">TERM_SEQ_</FormLabel>
+                                                                <FormLabel className="text-[11px] font-bold uppercase tracking-widest text-white/20 ml-4 mb-4 block not-italic">End Time</FormLabel>
                                                                 <FormControl>
                                                                     <div className="relative group/input">
                                                                         <Clock className="absolute left-8 top-1/2 -translate-y-1/2 w-6 h-6 text-white/10 group-focus-within/input:text-primary transition-all duration-500" />
-                                                                        <Input type="time" {...field} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-black text-white rounded-[1.5rem] shadow-inner transition-all" />
+                                                                        <Input type="time" {...field} className="h-20 bg-black/60 border border-white/5 pl-20 pr-8 focus:border-primary/50 text-[11px] font-bold text-white rounded-[1.5rem] shadow-inner transition-all not-italic" />
                                                                     </div>
                                                                 </FormControl>
                                                                 <FormMessage className="ml-4" />
@@ -353,14 +356,14 @@ export default function VenueDetail() {
                                                     name="eventName"
                                                     render={({ field }) => (
                                                         <FormItem>
-                                                            <FormLabel className="text-[11px] font-black uppercase tracking-[0.4em] text-white/20 ml-4 mb-4 block italic">PROJECT_PURPOSE_PROTOCOL_</FormLabel>
+                                                            <FormLabel className="text-[11px] font-bold uppercase tracking-widest text-white/20 ml-4 mb-4 block not-italic">Event Title & Purpose</FormLabel>
                                                             <FormControl>
                                                                 <div className="relative group/input">
                                                                     <Box className="absolute left-8 top-10 w-6 h-6 text-white/10 group-focus-within/input:text-primary transition-all duration-500" />
                                                                     <textarea
                                                                         {...field}
-                                                                        placeholder="Define the quantum parameters of your session..."
-                                                                        className="w-full min-h-[14rem] bg-black/60 border border-white/5 pl-20 pr-10 pt-10 text-[11px] font-black uppercase tracking-[0.2em] text-white rounded-[2rem] focus:border-primary/50 focus:ring-0 shadow-inner transition-all resize-none placeholder:text-white/5 italic"
+                                                                        placeholder="Briefly describe the purpose of your event..."
+                                                                        className="w-full min-h-[14rem] bg-black/60 border border-white/5 pl-20 pr-10 pt-10 text-[11px] font-bold uppercase tracking-widest text-white rounded-[2rem] focus:border-primary/50 focus:ring-0 shadow-inner transition-all resize-none placeholder:text-white/5 not-italic"
                                                                     />
                                                                 </div>
                                                             </FormControl>
@@ -372,23 +375,23 @@ export default function VenueDetail() {
                                                 <button
                                                     type="submit"
                                                     disabled={createBooking.isPending}
-                                                    className="venue-grid-btn venue-grid-btn-primary w-full h-24 rounded-[2rem] group overflow-hidden relative shadow-[0_20px_60px_rgba(225,29,72,0.4)] text-[12px] font-black italic tracking-[0.5em]"
+                                                    className="venue-grid-btn venue-grid-btn-primary w-full h-24 rounded-[2rem] group overflow-hidden relative shadow-[0_20px_60px_rgba(225,29,72,0.4)] text-[12px] font-bold not-italic tracking-widest"
                                                 >
                                                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-                                                    {createBooking.isPending ? "LOCKING_NODE..." : "REQUEST_ALLOCATION"}
+                                                    {createBooking.isPending ? "Processing..." : "Notify HOD & Book"}
                                                     <ChevronRight className="w-7 h-7 ml-6 group-hover:translate-x-5 transition-transform duration-500" />
                                                 </button>
                                             </form>
                                         </Form>
                                     ) : (
-                                        <div className="text-center py-28 relative z-10">
+                                        <div key="login-required" className="text-center py-28 relative z-10">
                                             <div className="w-32 h-32 bg-white/[0.03] rounded-[2.5rem] flex items-center justify-center mx-auto mb-14 shadow-3xl hover:border-primary/40 transition-all cursor-not-allowed group">
                                                 <Fingerprint className="w-16 h-16 text-white/5 group-hover:text-primary/20 transition-all" />
                                             </div>
-                                            <h3 className="text-3xl font-black text-white uppercase tracking-[0.1em] mb-6 italic text-glow">IDENTITY_REQUIRED</h3>
-                                            <p className="text-white/20 text-[11px] font-black uppercase tracking-[0.4em] mb-16 leading-loose italic underline decoration-white/5">Synchronize university ID for node access.</p>
+                                            <h3 className="text-3xl font-black text-white uppercase tracking-widest mb-6 not-italic text-glow">Sign In Required</h3>
+                                            <p className="text-white/20 text-[11px] font-bold uppercase tracking-widest mb-16 leading-loose not-italic underline decoration-white/5">Please log in as a Faculty Member to book this campus venue.</p>
                                             <Link href="/auth">
-                                                <button className="venue-grid-btn venue-grid-btn-primary w-full h-24 rounded-[2rem] text-[11px] font-black shadow-3xl italic tracking-[0.6em]">INITIALIZE_SYNC</button>
+                                                <button className="venue-grid-btn venue-grid-btn-primary w-full h-24 rounded-[2rem] text-[11px] font-bold shadow-3xl not-italic tracking-widest">Login / Sign Up</button>
                                             </Link>
                                         </div>
                                     )}

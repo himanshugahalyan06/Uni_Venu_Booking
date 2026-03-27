@@ -8,7 +8,7 @@ interface SEOProps {
 
 export function SEO({ title, description, image = "/og-image.png" }: SEOProps) {
     useEffect(() => {
-        const fullTitle = `${title} | Campus Grid`;
+        const fullTitle = `${title} | UniVenue`;
         document.title = fullTitle;
 
         const updateMeta = (name: string, content: string, attr: string = "name") => {

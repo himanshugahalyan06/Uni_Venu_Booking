@@ -17,6 +17,7 @@ const MyBookings = lazy(() => import("@/pages/MyBookings"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 const Profile = lazy(() => import("@/pages/Profile"));
+const BookVenue = lazy(() => import("@/pages/BookVenue"));
 
 const BootFallback = () => (
   <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center relative overflow-hidden">
@@ -43,11 +44,11 @@ const BootFallback = () => (
 
     <div className="flex flex-col items-center gap-10 mt-20 relative z-10 px-8 text-center">
       <div className="flex flex-col gap-3">
-        <span className="text-[12px] font-black tracking-[1.5em] text-white/50 uppercase italic leading-none ml-4">
-          QUANTUM_SYSTEMS
+        <span className="text-[12px] font-black tracking-[1.5em] text-white/50 uppercase leading-none ml-4">
+          UNIVERSITY PORTAL
         </span>
-        <h1 className="text-4xl md:text-5xl font-black text-white italic tracking-tighter uppercase heading-serif">
-          INITIALIZING_<span className="text-primary text-glow">VORTEX</span>
+        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase heading-serif">
+          Loading <span className="text-primary text-glow">UniVenue</span>
         </h1>
       </div>
 
@@ -65,8 +66,8 @@ const BootFallback = () => (
           />
         ))}
       </div>
-      <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.5em] animate-pulse italic">
-        Allocating Hybrid Nodes...
+      <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.5em] animate-pulse">
+        Preparing your campus experience...
       </p>
     </div>
   </div>
@@ -96,6 +97,9 @@ function Router() {
         <Route path="/auth" component={AuthPage} />
         <Route path="/venues" component={Venues} />
         <Route path="/venues/:id" component={VenueDetail} />
+        <Route path="/book/:id">
+          <ProtectedRoute component={BookVenue} />
+        </Route>
 
         {/* Protected Routes */}
         <Route path="/profile">
